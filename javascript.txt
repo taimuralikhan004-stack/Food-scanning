@@ -1,0 +1,157 @@
+class FoodScanner {
+    constructor() {
+        this.video = document.getElementById('video');
+        this.captureBtn = document.getElementById('captureBtn');
+        this.fileInput = document.getElementById('fileInput');
+        this.cameraContainer = document.getElementById('cameraContainer');
+        this.capturedImage = document.getElementById('capturedImage');
+        this.capturedImg = document.getElementById('capturedImg');
+        this.retakeBtn = document.getElementById('retakeBtn');
+        this.loading = document.getElementById('loading');
+        this.results = document.getElementById('results');
+        this.analyzeAgainBtn = document.getElementById('analyzeAgain');
+        
+        this.init();
+    }
+
+    async init() {
+        await this.setupCamera();
+        this.bindEvents();
+    }
+
+    async setupCamera() {
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({
+                video: { 
+                    facingMode: 'environment',
+                    width: { ideal: 1280 },
+                    height: { ideal: 720 }
+                }
+            });
+            this.video.srcObject = stream;
+        } catch (err) {
+            console.error('Camera access denied:', err);
+            alert('Camera access की जरूरत है। Allow करो!');
+        }
+    }
+
+    bindEvents() {
+        this.captureBtn.addEventListener('click', () => this.capturePhoto());
+        this.fileInput.addEventListener('change', (e) => this.handleImageUpload(e));
+        this.retakeBtn.addEventListener('click', () => this.retakePhoto());
+        this.analyzeAgainBtn.addEventListener('click', () => this.reset());
+    }
+
+    capturePhoto() {
+        const canvas = document.createElement('canvas');
+        canvas.width = this.video.videoWidth;
+        canvas.height = this.video.videoHeight;
+        canvas.getContext('2d').drawImage(this.video, 0, 0);
+        
+        this.capturedImg.src = canvas.toDataURL('image/jpeg');
+        this.cameraContainer.style.display = 'none';
+        this.capturedImage.style.display = 'block';
+    }
+
+    handleImageUpload(event) {
+        const file = event.target.files[0];
+        if (file) {
+            this.capturedImg.src = URL.createObjectURL(file);
+            this.cameraContainer.style.display = 'none';
+            this.capturedImage.style.display = 'block';
+        }
+    }
+
+    retakePhoto() {
+        this.capturedImage.style.display = 'none';
+        this.cameraContainer.style.display = 'block';
+        this.fileInput.value = '';
+    }
+
+    async analyzeFood() {
+        this.loading.style.display = 'block';
+        this.capturedImage.style.display = 'none';
+        
+        // Simulate AI analysis (2-3 seconds)
+        await new Promise(resolve => setTimeout(resolve, 2500));
+        
+        // Demo nutrition data - Real app में यह Nutritionix API या Google Vision + Nutrition API से आएगा
+        this.showResults(this.getRandomFoodData());
+        this.loading.style.display = 'none';
+        this.results.style.display = 'block';
+    }
+
+    getRandomFoodData() {
+        const foods = [
+            {
+                name: "🍛 Chicken Biryani",
+                calories: 420,
+                protein: "28g",
+                carbs: "52g",
+                fat: "15g",
+                vitamins: [
+                    { name: "Vitamin A", value: "12%" },
+                    { name: "Vitamin C", value: "8%" },
+                    { name: "Vitamin B12", value: "25%" },
+                    { name: "Iron", value: "15%" },
+                    { name: "Calcium", value: "6%" }
+                ],
+                healthScore: 78
+            },
+            {
+                name: "🥗 Paneer Tikka Salad",
+                calories: 285,
+                protein: "22g",
+                carbs: "18g",
+                fat: "16g",
+                vitamins: [
+                    { name: "Vitamin C", value: "45%" },
+                    { name: "Vitamin K", value: "30%" },
+                    { name: "Vitamin A", value: "22%" },
+                    { name: "Calcium", value: "28%" },
+                    { name: "Potassium", value: "12%" }
+                ],
+                healthScore: 92
+            },
+            {
+                name: "🍞 Aloo Paratha",
+                calories: 380,
+                protein: "8g",
+                carbs: "48g",
+                fat: "18g",
+                vitamins: [
+                    { name: "Vitamin C", value: "15%" },
+                    { name: "Vitamin B6", value: "18%" },
+                    { name: "Potassium", value: "20%" },
+                    { name: "Iron", value: "10%" },
+                    { name: "Magnesium", value: "12%" }
+                ],
+                healthScore: 65
+            },
+            {
+                name: "🍙 Dal Rice",
+                calories: 350,
+                protein: "12g",
+                carbs: "65g",
+                fat: "5g",
+                vitamins: [
+                    { name: "Vitamin B1", value: "25%" },
+                    { name: "Vitamin B9", value: "35%" },
+                    { name: "Iron", value: "22%" },
+                    { name: "Magnesium", value: "18%" },
+                    { name: "Phosphorus", value: "20%" }
+                ],
+                healthScore: 85
+            }
+        ];
+
+        return foods[Math.floor(Math.random() * foods.length)];
+    }
+
+    showResults(data) {
+        document.getElementById('foodName').textContent = data.name;
+        document.getElementById('calories').textContent = data.calories;
+        document.getElementById('protein').textContent = data.protein;
+        document.getElementById('carbs').textContent = data.carbs;
+        document.getElementById('fat').textContent = data.fat;
+        document.getElementById('healthScore
